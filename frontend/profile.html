@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Tasker - Profile</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="task.html" class="nav-brand">Smart Tasker</a>
+      
+      <div class="nav-links">
+        <a href="task.html" class="nav-link">Tasks</a>
+        <a href="calendar.html" class="nav-link">Calendar</a>
+        <a href="profile.html" class="nav-link">Profile</a>
+        <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Profile Header -->
+    <div class="profile-header-card">
+      <div class="profile-header-content">
+        <div class="profile-avatar-wrapper">
+          <div class="profile-avatar" id="userAvatar"></div>
+        </div>
+        <div class="profile-header-info">
+          <h1 id="userName">User Profile</h1>
+          <p class="text-secondary">Manage your account settings and view your task statistics</p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <h3>Total Tasks</h3>
+          <p class="stat-number" id="totalTasks">0</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <h3>Completed</h3>
+          <p class="stat-number" id="completedTasks">0</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-content">
+          <h3>Upcoming</h3>
+          <p class="stat-number" id="upcomingTasks">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Sections Grid -->
+    <div class="profile-sections">
+      <!-- Profile Information Section -->
+      <div class="profile-section">
+        <div class="profile-section-header">
+          <h2>Profile Information</h2>
+        </div>
+        <form id="profileForm" class="profile-form">
+          <div class="form-group">
+            <label for="profileName">Full Name</label>
+            <input 
+              type="text" 
+              id="profileName" 
+              class="form-control" 
+              placeholder="Enter your full name"
+              required
+              maxlength="50"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="profileEmail">Email Address</label>
+            <input 
+              type="email" 
+              id="profileEmail" 
+              class="form-control" 
+              placeholder="Enter your email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="profilePhone">Phone Number</label>
+            <input 
+              type="tel" 
+              id="profilePhone" 
+              class="form-control" 
+              placeholder="Enter your phone number"
+              pattern="[0-9+\-\s]+"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="profileLocation">Location</label>
+            <input 
+              type="text" 
+              id="profileLocation" 
+              class="form-control" 
+              placeholder="Enter your city, country"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="profileTimezone">Timezone</label>
+            <select id="profileTimezone" class="form-control">
+              <option value="">Select your timezone</option>
+              <option value="UTC-12:00">(UTC-12:00) International Date Line West</option>
+              <option value="UTC-11:00">(UTC-11:00) Coordinated Universal Time-11</option>
+              <option value="UTC-10:00">(UTC-10:00) Hawaii</option>
+              <option value="UTC-09:00">(UTC-09:00) Alaska</option>
+              <option value="UTC-08:00">(UTC-08:00) Pacific Time (US & Canada)</option>
+              <option value="UTC-07:00">(UTC-07:00) Mountain Time (US & Canada)</option>
+              <option value="UTC-06:00">(UTC-06:00) Central Time (US & Canada)</option>
+              <option value="UTC-05:00">(UTC-05:00) Eastern Time (US & Canada)</option>
+              <option value="UTC-04:00">(UTC-04:00) Atlantic Time (Canada)</option>
+              <option value="UTC-03:00">(UTC-03:00) Brasilia</option>
+              <option value="UTC-02:00">(UTC-02:00) Coordinated Universal Time-02</option>
+              <option value="UTC-01:00">(UTC-01:00) Azores</option>
+              <option value="UTC+00:00">(UTC+00:00) London, Dublin</option>
+              <option value="UTC+01:00">(UTC+01:00) Paris, Berlin, Rome</option>
+              <option value="UTC+02:00">(UTC+02:00) Athens, Istanbul</option>
+              <option value="UTC+03:00">(UTC+03:00) Moscow, Dubai</option>
+              <option value="UTC+04:00">(UTC+04:00) Abu Dhabi</option>
+              <option value="UTC+05:00">(UTC+05:00) Islamabad, Karachi</option>
+              <option value="UTC+05:30">(UTC+05:30) Chennai, Kolkata, Mumbai</option>
+              <option value="UTC+06:00">(UTC+06:00) Dhaka</option>
+              <option value="UTC+07:00">(UTC+07:00) Bangkok, Hanoi</option>
+              <option value="UTC+08:00">(UTC+08:00) Beijing, Singapore</option>
+              <option value="UTC+09:00">(UTC+09:00) Tokyo, Seoul</option>
+              <option value="UTC+10:00">(UTC+10:00) Sydney</option>
+              <option value="UTC+11:00">(UTC+11:00) Solomon Islands</option>
+              <option value="UTC+12:00">(UTC+12:00) Auckland</option>
+            </select>
+          </div>
+
+          <button type="submit" id="updateProfileBtn" class="btn btn-primary btn-full">
+            Update Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- Password Change Section -->
+      <div class="profile-section">
+        <div class="profile-section-header">
+          <h2>Change Password</h2>
+        </div>
+        <form id="passwordForm" class="password-form">
+          <div class="form-group">
+            <label for="currentPassword">Current Password</label>
+            <input 
+              type="password" 
+              id="currentPassword" 
+              class="form-control" 
+              placeholder="Enter your current password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input 
+              type="password" 
+              id="newPassword" 
+              class="form-control" 
+              placeholder="Enter your new password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input 
+              type="password" 
+              id="confirmPassword" 
+              class="form-control" 
+              placeholder="Confirm your new password"
+              required
+            >
+          </div>
+
+          <div class="password-requirements">
+            <h4>Password Requirements</h4>
+            <ul class="requirements-list">
+              <li>At least 8 characters long</li>
+              <li>Contains at least one uppercase letter</li>
+              <li>Contains at least one lowercase letter</li>
+              <li>Contains at least one number</li>
+              <li>Contains at least one special character</li>
+            </ul>
+          </div>
+
+          <button type="submit" id="changePasswordBtn" class="btn btn-primary btn-full">
+            Change Password
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Task Management Tips -->
+    <div class="card tips-card">
+      <div class="card-header">
+        <h2>Productivity Tips</h2>
+        <p class="text-secondary">Maximize your task management efficiency</p>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon">📝</div>
+          <div class="tip-content">
+            <h4>Plan Ahead</h4>
+            <p>Set your tasks the night before to start each day with clarity and purpose.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">⚡</div>
+          <div class="tip-content">
+            <h4>Prioritize Tasks</h4>
+            <p>Use the priority system to focus on what matters most first.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🎯</div>
+          <div class="tip-content">
+            <h4>Stay Consistent</h4>
+            <p>Regular task management leads to better productivity and less stress.</p>
+          </div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">⏰</div>
+          <div class="tip-content">
+            <h4>Time Blocking</h4>
+            <p>Group similar tasks together and allocate specific time blocks for better focus.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

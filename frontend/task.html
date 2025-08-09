@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Tasker - Tasks</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="task.html" class="nav-brand">Smart Tasker</a>
+      
+      <div class="nav-links">
+        <a href="task.html" class="nav-link">Tasks</a>
+        <a href="calendar.html" class="nav-link">Calendar</a>
+        <a href="profile.html" class="nav-link">Profile</a>
+        <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="task-container">
+    <div id="error" class="hidden"></div>
+    <div id="success" class="hidden"></div>
+
+    <!-- Combined Task Card -->
+    <div class="enhanced-task-card">
+      <div class="task-sections">
+        <!-- Add Task Section -->
+        <div class="task-section">
+          <div class="section-header">
+            <h3>Add New Task</h3>
+          </div>
+          <form id="taskForm">
+            <div class="form-group">
+              <label for="taskTitle">Task Title *</label>
+              <input 
+                type="text" 
+                id="taskTitle" 
+                class="form-control" 
+                placeholder="Enter task title"
+                required
+                maxlength="100"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="taskDescription">Description</label>
+              <textarea 
+                id="taskDescription" 
+                class="form-control" 
+                placeholder="Enter task description (optional)"
+                rows="3"
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="taskDate">Date *</label>
+                <input 
+                  type="date" 
+                  id="taskDate" 
+                  class="form-control" 
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="taskTime">Time * (24-hour format)</label>
+                <input 
+                  type="time" 
+                  id="taskTime" 
+                  class="form-control" 
+                  required
+                  step="900"
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority" class="form-control">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <button type="submit" id="addTaskBtn" class="btn btn-primary btn-full">
+              Add Task
+            </button>
+          </form>
+        </div>
+
+        <!-- Today's Tasks Section -->
+        <div class="task-section">
+          <div class="section-header">
+            <h3>Today's Schedule</h3>
+          </div>
+          <div id="todayTasks" class="tasks-list">
+            <div class="text-center">Loading tasks...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

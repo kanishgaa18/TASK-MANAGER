@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tasker - Login</title>
+    <link rel="stylesheet" href="frontend/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container fade-in">
+        <div class="auth-header">
+            <div class="website-title">Smart Tasker</div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to your Smart Tasker account</p>
+        </div>
+
+        <form id="loginForm" class="fade-in">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    class="form-control" 
+                    placeholder="Enter your email"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    class="form-control" 
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+                Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p>Don't have an account? 
+                <a href="frontend/signup.html" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
+                    Sign up here
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script src="frontend/js/script.js"></script>
+    <script>
+        // Add error handling for script loading
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            console.error('Error: ' + msg + '\nURL: ' + url + '\nLine: ' + lineNo + '\nColumn: ' + columnNo + '\nError object: ' + JSON.stringify(error));
+            return false;
+        };
+
+        // Ensure error and success divs are properly initialized
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function hideError() {
+            const errorDiv = document.getElementById('error');
+            if (errorDiv) {
+                errorDiv.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html> 

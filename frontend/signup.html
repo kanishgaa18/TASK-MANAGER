@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Tasker - Sign Up</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+  <div class="auth-container fade-in">
+    <div class="auth-header">
+      <div class="website-title">Smart Tasker</div>
+      <h1>Join Smart Tasker</h1>
+      <p>Create your account to start managing tasks</p>
+    </div>
+
+    <form id="signupForm" class="fade-in">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input 
+          type="text" 
+          id="name" 
+          class="form-control" 
+          placeholder="Enter your full name"
+          required
+          autocomplete="name"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          class="form-control" 
+          placeholder="Enter your email"
+          required
+          autocomplete="email"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          class="form-control" 
+          placeholder="Choose a password (min 6 characters)"
+          required
+          autocomplete="new-password"
+          minlength="6"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          class="form-control" 
+          placeholder="Confirm your password"
+          required
+          autocomplete="new-password"
+        >
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+        Create Account
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <p>Already have an account? 
+        <a href="../index.html" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
+          Sign in here
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    // Add error handling for script loading
+    window.onerror = function(msg, url, lineNo, columnNo, error) {
+        console.error('Error: ' + msg + '\nURL: ' + url + '\nLine: ' + lineNo + '\nColumn: ' + columnNo + '\nError object: ' + JSON.stringify(error));
+        return false;
+    };
+
+    // Ensure error and success divs are properly initialized
+    function showError(message) {
+        const errorDiv = document.getElementById('error');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+    }
+
+    function hideError() {
+        const errorDiv = document.getElementById('error');
+        if (errorDiv) {
+            errorDiv.classList.add('hidden');
+        }
+    }
+  </script>
+</body>
+</html>

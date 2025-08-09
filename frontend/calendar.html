@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Tasker - Calendar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="task.html" class="nav-brand">Smart Tasker</a>
+      
+      <div class="nav-links">
+        <a href="task.html" class="nav-link">Tasks</a>
+        <a href="calendar.html" class="nav-link">Calendar</a>
+        <a href="profile.html" class="nav-link">Profile</a>
+        <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+    <div class="calendar-container">
+    <!-- Monthly Calendar Section -->
+    <div class="monthly-calendar">
+        <div class="calendar-header">
+        <div class="calendar-navigation">
+          <button class="calendar-nav" id="prevMonth">&lt;</button>
+          <h2 id="currentMonth" class="calendar-title">September 2023</h2>
+          <button class="calendar-nav" id="nextMonth">&gt;</button>
+        </div>
+        <div class="calendar-search">
+          <input type="date" id="dateSearch" class="form-control">
+          <button class="btn btn-primary btn-small" id="goToDate">Go to Date</button>
+          <button class="btn btn-secondary btn-small" id="todayBtn">Today</button>
+        </div>
+        </div>
+
+      <div class="calendar-body">
+        <div class="calendar-weekdays">
+          <div class="weekday">Sunday</div>
+          <div class="weekday">Monday</div>
+          <div class="weekday">Tuesday</div>
+          <div class="weekday">Wednesday</div>
+          <div class="weekday">Thursday</div>
+          <div class="weekday">Friday</div>
+          <div class="weekday">Saturday</div>
+        </div>
+
+        <div id="calendar" class="calendar-grid">
+          <!-- Calendar days will be inserted here by JavaScript -->
+        </div>
+        </div>
+      </div>
+
+    <!-- Tasks Section -->
+    <div class="calendar-tasks-section">
+      <div class="tasks-header">
+        <h3 id="selectedDate">
+          Tasks for<br>
+          <span id="selectedDateDisplay"></span>
+        </h3>
+        <span class="tasks-count" id="tasksCount">0 Tasks</span>
+      </div>
+
+      <div id="selectedDateTasks" class="tasks-list">
+        <!-- Tasks will be dynamically loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check authentication
+      const authToken = localStorage.getItem('authToken');
+      if (!authToken) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Initialize variables
+      let selectedDate = new Date();
+      let currentMonth = selectedDate.getMonth();
+      let currentYear = selectedDate.getFullYear();
+
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      // Format date for input value
+      function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      // Format date for API
+      function formatDateForAPI(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      // Check if two dates are the same day
+      function isSameDay(date1, date2) {
+        return date1.getFullYear() === date2.getFullYear() &&
+               date1.getMonth() === date2.getMonth() &&
+               date1.getDate() === date2.getDate();
+      }
+
+      async function fetchMonthTasks(year, month) {
+        try {
+          const response = await apiCall(`/tasks?date=${year}-${String(month).padStart(2, '0')}-01&endDate=${year}-${String(month).padStart(2, '0')}-31`);
+          return response.tasks || [];
+        } catch (error) {
+          console.error('Failed to fetch month tasks:', error);
+          return [];
+        }
+      }
+
+      async function fetchDayTasks(date) {
+        try {
+          const formattedDate = formatDateForAPI(date);
+          const response = await apiCall(`/tasks?date=${formattedDate}`);
+          return response.tasks || [];
+        } catch (error) {
+          console.error('Failed to fetch day tasks:', error);
+          return [];
+        }
+      }
+
+      async function updateCalendar(date) {
+        const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+        const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        const today = new Date();
+        
+        document.getElementById('currentMonth').textContent = 
+          `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
+        const calendar = document.getElementById('calendar');
+        calendar.innerHTML = '';
+
+        // Add empty cells for days before the first day of the month
+        for (let i = 0; i < firstDay.getDay(); i++) {
+          const emptyDay = document.createElement('div');
+          emptyDay.className = 'calendar-day other-month';
+          calendar.appendChild(emptyDay);
+        }
+
+        try {
+          // Get tasks for the current month
+          const monthTasks = await fetchMonthTasks(date.getFullYear(), date.getMonth() + 1);
+
+          // Add days of the month
+          for (let day = 1; day <= lastDay.getDate(); day++) {
+            const currentDate = new Date(date.getFullYear(), date.getMonth(), day);
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day';
+            
+            // Check if this day is today
+            if (isSameDay(currentDate, today)) {
+              dayElement.classList.add('today');
+            }
+
+            // Check if this day is selected
+            if (isSameDay(currentDate, selectedDate)) {
+              dayElement.classList.add('selected');
+            }
+
+            // Create day content
+            const dayContent = document.createElement('div');
+            dayContent.className = 'day-content';
+            dayContent.innerHTML = `<span class="day-number">${day}</span>`;
+
+            // Add task indicators
+            const dayTasks = monthTasks.filter(task => 
+              isSameDay(new Date(task.date), currentDate)
+            );
+            
+            if (dayTasks.length > 0) {
+              dayElement.classList.add('has-tasks');
+              const tasksList = document.createElement('div');
+              tasksList.className = 'day-tasks';
+              dayTasks.slice(0, 3).forEach(task => {
+                const taskDot = document.createElement('div');
+                taskDot.className = `task-dot ${task.priority}`;
+                tasksList.appendChild(taskDot);
+              });
+              if (dayTasks.length > 3) {
+                const more = document.createElement('span');
+                more.className = 'more-tasks';
+                more.textContent = `+${dayTasks.length - 3}`;
+                tasksList.appendChild(more);
+              }
+              dayContent.appendChild(tasksList);
+            }
+
+            dayElement.appendChild(dayContent);
+
+            dayElement.addEventListener('click', async () => {
+              document.querySelectorAll('.calendar-day').forEach(el => 
+                el.classList.remove('selected'));
+              dayElement.classList.add('selected');
+              selectedDate = currentDate;
+              document.getElementById('dateSearch').value = formatDateForInput(selectedDate);
+              await updateTasks();
+            });
+
+            calendar.appendChild(dayElement);
+          }
+        } catch (error) {
+          console.error('Failed to load month tasks:', error);
+          showError('Failed to load calendar data');
+        }
+      }
+
+      async function updateTasks() {
+        const tasksList = document.getElementById('selectedDateTasks');
+        
+        try {
+          // Update date display first
+          const dateDisplay = selectedDate.toLocaleDateString('en-US', { 
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).toUpperCase();
+          document.getElementById('selectedDateDisplay').textContent = dateDisplay;
+
+          // Fetch tasks for the selected date
+          const tasks = await fetchDayTasks(selectedDate);
+          
+          // Update task count
+          const totalTasks = tasks.length;
+          document.getElementById('tasksCount').textContent = 
+            `${totalTasks} ${totalTasks === 1 ? 'Task' : 'Tasks'}`;
+
+          if (tasks.length === 0) {
+            // Show no tasks message
+            tasksList.innerHTML = `
+              <div class="no-tasks-message">
+                <p>No tasks scheduled for ${dateDisplay}</p>
+              </div>
+            `;
+          } else {
+            // Sort tasks by priority and time
+            tasks.sort((a, b) => {
+              const priorityOrder = { high: 0, medium: 1, low: 2 };
+              if (a.priority !== b.priority) {
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+              }
+              return a.time.localeCompare(b.time);
+            });
+
+            // Display tasks
+            tasksList.innerHTML = tasks.map((task, index) => `
+              <div class="task-item${task.completed ? ' completed' : ''}">
+                <div class="task-content">
+                  <div class="task-title">${task.title}</div>
+                  <div class="task-details">
+                    <span class="task-time">${task.time}</span>
+                    <span class="task-priority ${task.priority}">${task.priority}</span>
+                    <span class="task-status">${task.completed ? 'Completed' : 'Pending'}</span>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <label class="task-checkbox">
+                    <input type="checkbox" ${task.completed ? 'checked' : ''}>
+                    <span class="checkmark"></span>
+                  </label>
+                  <span class="task-number">${index + 1}</span>
+                </div>
+              </div>
+            `).join('');
+
+            // Add event listeners for checkboxes
+            tasksList.querySelectorAll('.task-checkbox input').forEach((checkbox, index) => {
+              checkbox.addEventListener('change', async (e) => {
+                try {
+                  await apiCall(`/tasks/${tasks[index]._id}/toggle`, { method: 'PUT' });
+                  const taskItem = checkbox.closest('.task-item');
+                  taskItem.classList.toggle('completed', e.target.checked);
+                  await updateTasks();
+                  await updateCalendar(selectedDate);
+                } catch (error) {
+                  console.error('Failed to update task:', error);
+                  e.target.checked = !e.target.checked;
+                  showError('Failed to update task');
+                }
+              });
+            });
+          }
+        } catch (error) {
+          console.error('Failed to load tasks:', error);
+          showError('Failed to load tasks');
+          tasksList.innerHTML = '<div class="error-message">Failed to load tasks</div>';
+        }
+      }
+
+      // Initialize calendar and tasks
+      try {
+        // Set up initial date in search
+        const dateSearch = document.getElementById('dateSearch');
+        dateSearch.value = formatDateForInput(selectedDate);
+
+        // Initial calendar and tasks load
+        await updateCalendar(selectedDate);
+        await updateTasks();
+
+        // Set up event listeners
+        document.getElementById('prevMonth').addEventListener('click', async () => {
+          if (currentMonth === 0) {
+            currentMonth = 11;
+            currentYear--;
+          } else {
+            currentMonth--;
+          }
+          selectedDate = new Date(currentYear, currentMonth, 1);
+          dateSearch.value = formatDateForInput(selectedDate);
+          await updateCalendar(selectedDate);
+          await updateTasks();
+        });
+
+        document.getElementById('nextMonth').addEventListener('click', async () => {
+          if (currentMonth === 11) {
+            currentMonth = 0;
+            currentYear++;
+          } else {
+            currentMonth++;
+          }
+          selectedDate = new Date(currentYear, currentMonth, 1);
+          dateSearch.value = formatDateForInput(selectedDate);
+          await updateCalendar(selectedDate);
+          await updateTasks();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', async () => {
+          selectedDate = new Date();
+          currentMonth = selectedDate.getMonth();
+          currentYear = selectedDate.getFullYear();
+          dateSearch.value = formatDateForInput(selectedDate);
+          await updateCalendar(selectedDate);
+          await updateTasks();
+        });
+
+        dateSearch.addEventListener('change', async () => {
+          const newDate = new Date(dateSearch.value);
+          if (!isNaN(newDate.getTime())) {
+            selectedDate = newDate;
+            currentMonth = newDate.getMonth();
+            currentYear = newDate.getFullYear();
+            await updateCalendar(selectedDate);
+            await updateTasks();
+          }
+        });
+
+        document.getElementById('goToDate').addEventListener('click', async () => {
+          const newDate = new Date(dateSearch.value);
+          if (!isNaN(newDate.getTime())) {
+            selectedDate = newDate;
+            currentMonth = newDate.getMonth();
+            currentYear = newDate.getFullYear();
+            await updateCalendar(selectedDate);
+            await updateTasks();
+          }
+        });
+
+        // Handle logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          logout();
+        });
+
+      } catch (error) {
+        console.error('Failed to initialize calendar:', error);
+        showError('Failed to initialize calendar');
+      }
+    });
+  </script>
+</body>
+</html>
